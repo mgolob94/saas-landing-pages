@@ -4,6 +4,7 @@ One landing page per validated B2C problem. Each folder in `apps/` is a standalo
 
 | Date | App | Problem | Live |
 | --- | --- | --- | --- |
-| 2026-12-13 | [`apps/rightback`](apps/rightback) | Consumer disputes: wrong online orders, withheld deposits, unknown charges | see Vercel project `rightback` |
+| 2026-12-13 | [`apps/rightback`](apps/rightback) | Consumer disputes: wrong online orders, withheld deposits, unknown charges | https://rightback-sigma.vercel.app |
+| 2026-12-13 | [`apps/quotewise`](apps/quotewise) | Is this contractor quote fair? (home improvement) | Vercel project `quotewise` |
 
 Waitlist signups are currently written to Vercel runtime logs (`event: waitlist_signup`).
