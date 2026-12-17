@@ -23,6 +23,14 @@ const LABELS: Record<string, string> = {
   q: "Iskanje",
 };
 
+function zadetki(n: number) {
+  const m = n % 100;
+  if (m === 1) return "zadetek";
+  if (m === 2) return "zadetka";
+  if (m === 3 || m === 4) return "zadetki";
+  return "zadetkov";
+}
+
 export default async function ResultsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const sp = await searchParams;
   const f = parseFilters(sp);
@@ -59,7 +67,7 @@ export default async function ResultsPage({ searchParams }: { searchParams: Prom
             <div>
               <h1 className="text-2xl font-extrabold">{title}</h1>
               <p className="text-sm text-slate-500">
-                {total === 1 ? "1 zadetek" : `${total} zadetkov`}
+                {total} {zadetki(total)}
                 {pages > 1 ? ` · stran ${page} od ${pages}` : ""}
               </p>
             </div>
