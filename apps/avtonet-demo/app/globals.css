@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #eff5ff;
+  --color-brand-100: #dbe7fe;
+  --color-brand-200: #bfd3fe;
+  --color-brand-300: #93b4fd;
+  --color-brand-500: #2f6fe4;
+  --color-brand-600: #1d55c9;
+  --color-brand-700: #1a46a3;
+  --color-brand-800: #133780;
+  --color-brand-900: #0d2657;
+  --color-accent-400: #fb9a4b;
+  --color-accent-500: #f47b20;
+  --color-accent-600: #dd6510;
+  --color-ink: #0f172a;
+}
+
+body {
+  @apply bg-slate-100 text-ink antialiased;
+}
+
+@layer base {
+  select,
+  input {
+    @apply rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-ink outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100;
+  }
+}
