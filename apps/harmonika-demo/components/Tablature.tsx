@@ -1,11 +1,10 @@
 "use client";
 
 import { findTreble, noteName, pcName } from "@/lib/accordion";
-import type { Arrangement, Song } from "@/lib/song";
+import type { Arrangement } from "@/lib/song";
 import { ROW_COLORS } from "./Instrument";
 
 interface TablatureProps {
-  song: Song;
   arrangement: Arrangement;
   currentStep: number;
   onSelectStep?: (step: number) => void;
@@ -15,12 +14,12 @@ interface TablatureProps {
  * Simplified "Griffschrift": each note shows its row (colour), button number and
  * bellows direction. Pull bars are underlined, like in printed accordion tabs.
  */
-export function Tablature({ song, arrangement, currentStep, onSelectStep }: TablatureProps) {
+export function Tablature({ arrangement, currentStep, onSelectStep }: TablatureProps) {
   return (
     <section className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-base font-bold">
-          {song.title} <span className="font-normal text-stone-500">· tabulatura</span>
+          {arrangement.title} <span className="font-normal text-stone-500">· tabulatura</span>
         </h2>
         <div className="flex flex-wrap items-center gap-3 text-xs text-stone-500">
           {["B", "Es", "As"].map((t, r) => (
@@ -46,7 +45,7 @@ export function Tablature({ song, arrangement, currentStep, onSelectStep }: Tabl
               <div className="mb-1.5 flex items-center justify-between text-[11px] text-stone-500">
                 <span>Takt {plan.bar + 1}</span>
                 <span className="font-semibold">
-                  {pcName(song.bars[plan.bar].chord)} · {isPull ? "←→" : "→←"}
+                  {pcName(plan.chord)} · {isPull ? "←→" : "→←"}
                 </span>
               </div>
               <div className="flex gap-1">
@@ -85,8 +84,8 @@ export function Tablature({ song, arrangement, currentStep, onSelectStep }: Tabl
         })}
       </div>
       <p className="mt-3 text-xs text-stone-500">
-        Številka pomeni gumb v vrsti (šteto od zgoraj). Podčrtano pomeni poteg. Basi: 1. dobo bas, 2. in 3. dobo akord
-        (um-pa-pa).
+        Številka pomeni gumb v vrsti (šteto od zgoraj). Podčrtano pomeni poteg. Basi: na 1. dobo bas, na ostale dobe akord
+        (pri valčku um-pa-pa).
       </p>
     </section>
   );

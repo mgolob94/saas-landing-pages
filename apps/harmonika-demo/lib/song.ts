@@ -68,18 +68,24 @@ export interface MelodyStep {
 
 export interface BarPlan {
   bar: number;
+  /** Chord root pitch class used for the bass accompaniment. */
+  chord: number;
   direction: Direction;
   bassId: string;
   chordId: string;
 }
 
 export interface Arrangement {
+  title: string;
+  subtitle: string;
+  beatsPerBar: number;
+  bpm: number;
   steps: MelodyStep[];
   bars: BarPlan[];
   totalBeats: number;
 }
 
-function findTrebleButton(midi: number, direction: Direction): string | undefined {
+export function findTrebleButton(midi: number, direction: Direction): string | undefined {
   for (const row of TREBLE_ROWS) {
     const hit = row.buttons.find((b) => b[direction] === midi);
     if (hit) return hit.id;
@@ -87,7 +93,7 @@ function findTrebleButton(midi: number, direction: Direction): string | undefine
   return undefined;
 }
 
-function findBassPair(rootPc: number, direction: Direction): number | undefined {
+export function findBassPair(rootPc: number, direction: Direction): number | undefined {
   const hit = BASS_BUTTONS.find((b) => b.kind === "bass" && b[direction] === rootPc);
   return hit?.index;
 }
@@ -110,7 +116,7 @@ export function arrange(song: Song): Arrangement {
       throw new Error(`Bar ${barIndex + 1} cannot be played in one bellows direction`);
     }
     const pair = findBassPair(bar.chord, direction)!;
-    bars.push({ bar: barIndex, direction, bassId: `b${pair}`, chordId: `c${pair}` });
+    bars.push({ bar: barIndex, chord: bar.chord, direction, bassId: `b${pair}`, chordId: `c${pair}` });
 
     bar.notes.forEach(([midi, beats]) => {
       steps.push({
@@ -126,5 +132,13 @@ export function arrange(song: Song): Arrangement {
     });
   });
 
-  return { steps, bars, totalBeats: beat };
+  return {
+    title: song.title,
+    subtitle: `${song.subtitle} · ${song.key} · 3/4`,
+    beatsPerBar: 3,
+    bpm: song.defaultBpm,
+    steps,
+    bars,
+    totalBeats: beat,
+  };
 }

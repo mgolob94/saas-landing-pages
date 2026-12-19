@@ -13,7 +13,8 @@ import {
   type Direction,
 } from "@/lib/accordion";
 import { AccordionSynth, type VoiceKind } from "@/lib/audio";
-import { DEMO_SONG, arrange } from "@/lib/song";
+import { DEMO_SONG, arrange, type Arrangement } from "@/lib/song";
+import { SongPicker } from "./SongPicker";
 import { Instrument, ROW_COLORS, type LabelMode } from "./Instrument";
 import { Tablature } from "./Tablature";
 
@@ -27,11 +28,16 @@ const MODES: { id: Mode; label: string; short: string }[] = [
 
 const EMPTY: ReadonlySet<string> = new Set();
 
+/** Bass on beat 1 (and on beat 3 in 4/4 time), chords on the other beats. */
+function isBassBeat(beatInBar: number, beatsPerBar: number) {
+  return beatInBar === 0 || (beatsPerBar === 4 && beatInBar === 2);
+}
+
 type Feedback = { tone: "ok" | "warn" | "info"; text: string } | null;
 
 export function AccordionTrainer() {
-  const song = DEMO_SONG;
-  const arrangement = useMemo(() => arrange(song), [song]);
+  const builtIn = useMemo(() => arrange(DEMO_SONG), []);
+  const [arrangement, setArrangement] = useState<Arrangement>(builtIn);
 
   const synthRef = useRef<AccordionSynth | null>(null);
   const getSynth = () => (synthRef.current ??= new AccordionSynth());
@@ -40,7 +46,7 @@ export function AccordionTrainer() {
   const [direction, setDirection] = useState<Direction>("push");
   const [pressed, setPressed] = useState<ReadonlySet<string>>(EMPTY);
   const [labelMode, setLabelMode] = useState<LabelMode>("notes");
-  const [bpm, setBpm] = useState(song.defaultBpm);
+  const [bpm, setBpm] = useState(builtIn.bpm);
   const [playing, setPlaying] = useState(false);
   const [listenStep, setListenStep] = useState(-1);
   const [active, setActive] = useState<ReadonlySet<string>>(EMPTY);
@@ -96,7 +102,9 @@ export function AccordionTrainer() {
       const t = synth.now + 0.02;
       synth.schedule("bass", bassMidis("bass", bass[plan.direction]), t, spb * 0.9);
       synth.schedule("chord", bassMidis("chord", chord[plan.direction]), t + spb, spb * 0.7);
-      synth.schedule("chord", bassMidis("chord", chord[plan.direction]), t + spb * 2, spb * 0.7);
+      if (arrangement.beatsPerBar >= 3) {
+        synth.schedule("chord", bassMidis("chord", chord[plan.direction]), t + spb * 2, spb * 0.7);
+      }
     },
     [arrangement, bpm],
   );
@@ -224,12 +232,19 @@ export function AccordionTrainer() {
       synth.schedule("treble", [s.midi], start + s.beat * spb, s.beats * spb);
     });
     arrangement.bars.forEach((plan) => {
-      const barStart = start + plan.bar * 3 * spb;
+      const bpb = arrangement.beatsPerBar;
+      const barStart = start + plan.bar * bpb * spb;
       const bass = findBass(plan.bassId)!;
       const chord = findBass(plan.chordId)!;
-      synth.schedule("bass", bassMidis("bass", bass[plan.direction]), barStart, spb * 0.9);
-      synth.schedule("chord", bassMidis("chord", chord[plan.direction]), barStart + spb, spb * 0.75);
-      synth.schedule("chord", bassMidis("chord", chord[plan.direction]), barStart + 2 * spb, spb * 0.75);
+      for (let b = 0; b < Math.floor(bpb); b++) {
+        const isBass = isBassBeat(b, bpb);
+        synth.schedule(
+          isBass ? "bass" : "chord",
+          bassMidis(isBass ? "bass" : "chord", (isBass ? bass : chord)[plan.direction]),
+          barStart + b * spb,
+          spb * (isBass ? 0.9 : 0.75),
+        );
+      }
     });
 
     setPlaying(true);
@@ -247,18 +262,18 @@ export function AccordionTrainer() {
         }
         const step = arrangement.steps[stepIndex];
         const plan = arrangement.bars[step.bar];
-        const beatInBar = Math.floor(elapsedBeats) - plan.bar * 3;
+        const beatInBar = Math.floor(elapsedBeats) - plan.bar * arrangement.beatsPerBar;
         const ids = new Set<string>();
         if (elapsedBeats < step.beat + step.beats - 0.08) ids.add(step.buttonId);
         if (elapsedBeats - Math.floor(elapsedBeats) < 0.8 && elapsedBeats < arrangement.totalBeats) {
-          ids.add(beatInBar === 0 ? plan.bassId : plan.chordId);
+          ids.add(isBassBeat(beatInBar, arrangement.beatsPerBar) ? plan.bassId : plan.chordId);
         }
-        const key = `${stepIndex}|${[...ids].join(",")}|${plan.direction}`;
+        const key = `${stepIndex}|${[...ids].join(",")}|${step.direction}`;
         if (key !== lastKey) {
           lastKey = key;
           setListenStep(stepIndex);
           setActive(ids);
-          setDirection(plan.direction);
+          setDirection(step.direction);
         }
       }
       if (playback.current) playback.current.raf = requestAnimationFrame(tick);
@@ -267,6 +282,15 @@ export function AccordionTrainer() {
   }, [arrangement, bpm, stopPlayback]);
 
   useEffect(() => () => stopPlayback(), [stopPlayback]);
+
+  const loadArrangement = (next: Arrangement) => {
+    stopPlayback();
+    setArrangement(next);
+    setBpm(next.bpm);
+    setPracticeStep(0);
+    setFeedback(null);
+    setDirection(next.steps[0]?.direction ?? "push");
+  };
 
   const changeMode = (next: Mode) => {
     stopPlayback();
@@ -298,6 +322,8 @@ export function AccordionTrainer() {
 
   return (
     <div className="flex flex-col gap-4">
+      <SongPicker builtIn={builtIn} current={arrangement} onLoad={loadArrangement} />
+
       {/* Mode switch */}
       <div className="grid grid-cols-3 gap-1 rounded-2xl bg-stone-200/70 p-1 text-sm font-semibold">
         {MODES.map((m) => (
@@ -328,10 +354,8 @@ export function AccordionTrainer() {
         {mode === "listen" && (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <div className="font-semibold">{song.title}</div>
-              <div className="text-sm text-stone-500">
-                {song.subtitle} · {song.key} · 3/4
-              </div>
+              <div className="font-semibold">{arrangement.title}</div>
+              <div className="text-sm text-stone-500">{arrangement.subtitle}</div>
             </div>
             <div className="flex items-center gap-3">
               <label className="flex items-center gap-2 text-sm text-stone-600">
@@ -474,7 +498,6 @@ export function AccordionTrainer() {
 
       {mode !== "free" && (
         <Tablature
-          song={song}
           arrangement={arrangement}
           currentStep={currentStep}
           onSelectStep={
