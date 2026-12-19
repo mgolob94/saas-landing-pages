@@ -135,8 +135,8 @@ export function AccordionTrainer() {
 
   // ---- Press / release ----
   const press = useCallback(
-    async (id: string) => {
-      await getSynth().ensure();
+    (id: string) => {
+      getSynth().ensure();
       setPressed((prev) => {
         if (prev.has(id)) return prev;
         const next = new Set(prev);
@@ -182,7 +182,7 @@ export function AccordionTrainer() {
       const id = byCode.get(e.code);
       if (!id) return;
       e.preventDefault();
-      if (!e.repeat) void press(id);
+      if (!e.repeat) press(id);
     };
     const up = (e: KeyboardEvent) => {
       if (e.code === "Space" && !isTyping(e)) e.preventDefault();
@@ -212,9 +212,9 @@ export function AccordionTrainer() {
     setListenStep(-1);
   }, []);
 
-  const startPlayback = useCallback(async () => {
+  const startPlayback = useCallback(() => {
     const synth = getSynth();
-    await synth.ensure();
+    synth.ensure();
     synth.allOff();
     setPressed(EMPTY);
     const spb = 60 / bpm;
@@ -350,7 +350,7 @@ export function AccordionTrainer() {
               </label>
               <button
                 type="button"
-                onClick={() => (playing ? stopPlayback() : void startPlayback())}
+                onClick={() => (playing ? stopPlayback() : startPlayback())}
                 className={`min-w-24 rounded-xl px-4 py-2.5 font-semibold text-white shadow ${
                   playing ? "bg-stone-700 hover:bg-stone-800" : "bg-red-700 hover:bg-red-800"
                 }`}
@@ -467,7 +467,7 @@ export function AccordionTrainer() {
         hints={hints}
         active={active}
         labelMode={labelMode}
-        onPress={(id) => void press(id)}
+        onPress={press}
         onRelease={release}
         onToggleDirection={toggleDirection}
       />

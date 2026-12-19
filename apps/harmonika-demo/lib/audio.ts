@@ -18,8 +18,11 @@ export class AccordionSynth {
   private held = new Map<string, Voice>();
   private scheduledBuses = new Map<VoiceKind, GainNode>();
 
-  /** Must be called from a user gesture (iOS/Safari audio unlock). */
-  async ensure(): Promise<AudioContext> {
+  /**
+   * Must be called from a user gesture (iOS/Safari audio unlock). Synchronous on
+   * purpose: resume() may stay pending in some browsers, and the UI must not wait.
+   */
+  ensure(): AudioContext {
     if (!this.ctx) {
       const Ctor =
         window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
@@ -38,7 +41,7 @@ export class AccordionSynth {
         this.filters.set(kind, filter);
       });
     }
-    if (this.ctx.state === "suspended") await this.ctx.resume();
+    if (this.ctx.state === "suspended") void this.ctx.resume().catch(() => undefined);
     return this.ctx;
   }
 
