@@ -11,5 +11,6 @@ One landing page per validated B2C problem. Each folder in `apps/` is a standalo
 | 2026-12-15 | [`apps/proofbox`](apps/proofbox) | Receipts, warranties and return windows tracked automatically | https://proofbox-amber.vercel.app |
 | 2026-12-18 | [`apps/nudgely`](apps/nudgely) | Automatic quote and invoice follow-ups for small service businesses (B2B) | https://nudgely-rouge.vercel.app |
 | 2026-12-19 | [`apps/ownbook`](apps/ownbook) | Commission-free booking for independent stylists and barbers (B2B) | https://ownbook-five.vercel.app |
+| 2026-12-19 | [`apps/fairlet`](apps/fairlet) | Simple, fee-free software for landlords with 1-10 units (B2B) | Vercel project `fairlet` |
 
 Waitlist signups are currently written to Vercel runtime logs (`event: waitlist_signup`).
