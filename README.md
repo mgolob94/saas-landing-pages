@@ -14,6 +14,6 @@ One landing page per validated B2C problem. Each folder in `apps/` is a standalo
 | 2026-12-19 | [`apps/fairlet`](apps/fairlet) | Simple, fee-free software for landlords with 1-10 units (B2B) | https://fairlet-lyart.vercel.app |
 | 2026-12-20 | [`apps/studiolo`](apps/studiolo) | Contract-free booking and memberships for small yoga, pilates and fitness studios (B2B) | https://studiolo-wheat.vercel.app |
 | 2026-12-21 | [`apps/subsweep`](apps/subsweep) | Find and cancel subscriptions from a statement upload, no bank link, one-time price | https://subsweep-sandy.vercel.app |
-| 2026-12-23 | [`apps/mowline`](apps/mowline) | Simple, no-lock-in software for lawn care and landscaping crews (B2B) | Vercel project `mowline` |
+| 2026-12-23 | [`apps/mowline`](apps/mowline) | Simple, no-lock-in software for lawn care and landscaping crews (B2B) | https://mowline-seven.vercel.app |
 
 Waitlist signups are currently written to Vercel runtime logs (`event: waitlist_signup`).
